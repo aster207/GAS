@@ -1,0 +1,58 @@
+# ============================================================
+# Unreal Engine 5.4 项目 .gitignore
+# 原则：只把“代码”放进仓库；引擎生成物、IDE 本地配置、美术资产都不跟踪
+# ============================================================
+
+# ---------- 引擎生成物（都能由引擎/编译重新生成） ----------
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+
+# ---------- IDE / 工程文件 ----------
+.vs/
+.idea/
+.vscode/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.VC.VC.opendb
+*.code-workspace
+
+# ---------- 编译产物 ----------
+*.o
+*.obj
+*.pdb
+*.pch
+*.gch
+*.dll
+*.lib
+*.a
+*.so
+*.dylib
+*.exe
+*.app
+
+# ---------- 美术/内容资产 ----------
+# 按项目约定：Content 里是教程/商城资产，体积大，且授权通常只属于本机，不传到 GitHub
+/Content/
+# 第三方插件（如 VisualStudioTools）也不传，换机器时从 Fab / 商城重新安装
+/Plugins/
+
+# 以后如果想把自己的资产也纳入仓库，删掉上面两行，改用下面这种“只忽略插件缓存”的写法：
+# Plugins/*/Binaries/
+# Plugins/*/Intermediate/
+
+# ---------- 工具 / 系统文件 ----------
+.claude/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------- 编辑器临时文件 ----------
+*.swp
+*~
