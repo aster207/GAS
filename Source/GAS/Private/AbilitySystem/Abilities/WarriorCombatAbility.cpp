@@ -4,6 +4,7 @@
 #include "AbilitySystem/Abilities/WarriorCombatAbility.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
+#include "Characters/WarriorHeroCharacter.h"
 
 UWarriorCombatAbility::UWarriorCombatAbility()
 {
@@ -51,6 +52,22 @@ void UWarriorCombatAbility::PlayComboMontage()
 	{
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
 		return;
+	}
+
+	//出刀前先吸附：找身前最近的敌人，平滑转身并贴近到攻击距离。
+	//放在 Play 之前，转身和位移从蒙太奇开始的那一刻就开始，不会出现"先朝空气砍一刀再转身"
+	if (bEnableAttackSnap)
+	{
+		if (AWarriorHeroCharacter* HeroCharacter = GetHeroCharacterFromActorInfo())
+		{
+			HeroCharacter->TrySnapToAttackTarget(
+				AttackSnapSearchRadius,
+				AttackSnapHalfAngle,
+				AttackSnapPreferredDistance,
+				AttackSnapDuration,
+				bAttackSnapRequireLineOfSight
+			);
+		}
 	}
 
 	//播放当前蒙太奇。它和上一段在同一个 Slot 上，一旦 Play 被调用，

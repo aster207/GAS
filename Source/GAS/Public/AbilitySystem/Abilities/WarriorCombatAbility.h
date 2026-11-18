@@ -43,6 +43,37 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Warrior|Combo")
 	FGameplayTag ComboWindowTag;
 
+#pragma region AttackSnap
+	//攻击吸附：每段连击出刀前，自动转向并贴近镜头前方最近的敌人
+	UPROPERTY(EditDefaultsOnly, Category = "Warrior|Combo|AttackSnap")
+	bool bEnableAttackSnap = true;
+
+	//搜索半径（cm）
+	UPROPERTY(EditDefaultsOnly, Category = "Warrior|Combo|AttackSnap",
+		meta = (EditCondition = "bEnableAttackSnap", ClampMin = "0.0"))
+	float AttackSnapSearchRadius = 500.f;
+
+	//身前扇形的半角（度）：60 表示角色正前方左右各 60°、总共 120° 的范围
+	UPROPERTY(EditDefaultsOnly, Category = "Warrior|Combo|AttackSnap",
+		meta = (EditCondition = "bEnableAttackSnap", ClampMin = "0.0", ClampMax = "180.0"))
+	float AttackSnapHalfAngle = 60.f;
+
+	//吸附结束时与敌人保持的距离（cm）：大约是一刀能砍到的距离
+	UPROPERTY(EditDefaultsOnly, Category = "Warrior|Combo|AttackSnap",
+		meta = (EditCondition = "bEnableAttackSnap", ClampMin = "0.0"))
+	float AttackSnapPreferredDistance = 150.f;
+
+	//滑过去所用的时间（秒）
+	UPROPERTY(EditDefaultsOnly, Category = "Warrior|Combo|AttackSnap",
+		meta = (EditCondition = "bEnableAttackSnap", ClampMin = "0.01"))
+	float AttackSnapDuration = 0.15f;
+
+	//是否要求视线不被墙体遮挡
+	UPROPERTY(EditDefaultsOnly, Category = "Warrior|Combo|AttackSnap",
+		meta = (EditCondition = "bEnableAttackSnap"))
+	bool bAttackSnapRequireLineOfSight = true;
+#pragma endregion
+
 	//播放 ComboMontages[CurrentComboIndex]
 	void PlayComboMontage();
 

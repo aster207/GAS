@@ -13,8 +13,9 @@ class USpringArmComponent;
 class UDataAsset_InputConfig;
 struct FInputActionValue;
 class UHeroCombatComponent;
+class AWarriorEnemyCharacter;
 /**
- * 
+ *
  */
 UCLASS()
 class GAS_API AWarriorHeroCharacter : public AWarriorBaseCharacter
@@ -27,13 +28,23 @@ protected:
 	//~ End APawn Interface.
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void BeginPlay() override;
-	
+	//~ Begin AActor Interface.
+	virtual void Tick(float DeltaSeconds) override;//吸附需要逐帧插值，所以只在吸附期间临时打开Tick
+	//~ End AActor Interface.
+
 public:
 	AWarriorHeroCharacter();
-	
+
 	//~ Begin PawnCombatInterface Interface.
 	virtual UPawnCombatComponent* GetPawnCombatComponent() const override;
 	//~ End PawnCombatInterface Interface.
+
+	/**
+	 * 攻击吸附：在镜头前方扇形范围内找最近的敌人，平滑转身并贴近到攻击距离。
+	 * 找到目标返回它；没找到返回 nullptr，角色保持原样。
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Warrior|Combat")
+	AActor* TrySnapToAttackTarget(float SearchRadius, float HalfAngleDegrees, float PreferredDistance, float InSnapDuration, bool bRequireLineOfSight = true);
 private:
 #pragma region components
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Camera",meta = (AllowPrivateAccess = true));
@@ -51,14 +62,43 @@ private:
 #pragma region Inputs
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="CharacterData",meta = (AllowPrivateAccess = true));
 	UDataAsset_InputConfig* InputConfigDataAsset;
-	
+
 	void Input_Move(const FInputActionValue& InputActionValue);
 	void Input_Look(const FInputActionValue& InputActionValue);
-	
+
 	void Input_AbilityInputPressed(FGameplayTag InInputTag);
 	void Input_AbilityInputReleased(FGameplayTag InInputTag);
 #pragma endregion
-	
+
+#pragma region AttackSnap
+	//在镜头前方的扇形里挑一个最近的敌人；找不到返回 nullptr
+	AWarriorEnemyCharacter* FindAttackSnapTarget(float SearchRadius, float HalfAngleDegrees, bool bRequireLineOfSight) const;
+
+	//吸附时用视线检测挡路的墙/掩体，避免穿过障碍物贴过去
+	bool HasLineOfSightToAttackTarget(const AActor* Target) const;
+
+	//每帧把角色从起点插值到落点（位置 + 朝向）
+	void UpdateAttackSnap(float DeltaSeconds);
+
+	//吸附结束：恢复"朝移动方向转身"，并精确落在终点
+	void FinishAttackSnap();
+
+	bool bIsSnapping = false;
+	float SnapElapsed = 0.f;		//0 → 1 的插值进度
+	float CurrentSnapDuration = 0.f;
+
+	FVector SnapStartLocation = FVector::ZeroVector;
+	FVector SnapEndLocation = FVector::ZeroVector;
+	FQuat SnapStartRotation = FQuat::Identity;
+	FQuat SnapEndRotation = FQuat::Identity;
+
+	//TWeakObjectPtr：吸附途中敌人可能被销毁，弱指针能安全地知道"它没了"
+	TWeakObjectPtr<AActor> SnappedTarget;
+
+	//吸附前角色原本的自动转身设置，结束后要还回去
+	bool bSavedOrientRotationToMovement = true;
+#pragma endregion
+
 public:
 	FORCEINLINE UHeroCombatComponent* GetHeroCombatComponent() const { return HeroCombatComponent; }
 };
