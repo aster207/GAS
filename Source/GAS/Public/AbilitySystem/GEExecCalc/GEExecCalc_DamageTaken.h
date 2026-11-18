@@ -15,4 +15,6 @@ class GAS_API UGEExecCalc_DamageTaken : public UGameplayEffectExecutionCalculati
 	GENERATED_BODY()
 public:
 	UGEExecCalc_DamageTaken();
+	
+	virtual void Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const override;
 };
