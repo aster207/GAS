@@ -6,13 +6,14 @@
 #include "GameFramework/Character.h"	//第10行要继承ACharacter，先让编辑器认识这个类型
 #include "AbilitySystemInterface.h"
 #include "Interfaces/PawnCombatInterface.h"
+#include "Interfaces/PawnUIInterface.h"
 #include "WarriorBaseCharacter.generated.h"	//硬性规则，必须放最后，UHT会根据UCLASS（）生成反射代码
 
 class UWarriorAttributeSet;
 class UWarriorAbilitySystemComponent;
 class UDataAsset_StartUpDataBase;
 UCLASS()	//反射类，让引擎能看到这个类
-class GAS_API AWarriorBaseCharacter : public ACharacter,public IAbilitySystemInterface,public IPawnCombatInterface
+class GAS_API AWarriorBaseCharacter : public ACharacter,public IAbilitySystemInterface,public IPawnCombatInterface,public IPawnUIInterface
 {
 	GENERATED_BODY()
 
@@ -26,6 +27,10 @@ public:
 	//~ Begin PawnCombatInterface Interface.
 	virtual UPawnCombatComponent* GetPawnCombatComponent() const override;
 	//~ End PawnCombatInterface Interface.
+	
+	//~ Begin IPawnUIInterface Interface.
+	virtual UPawnUIComponent* GetPawnUIComponent() const override;
+	//~ End IPawnUIInterface Interface.
 protected:
 	//~ Begin APawn Interface. -这条函数虽复制自Character.h，但其实继承自Pawn类，因此这里记录一下真正来源
 	virtual void PossessedBy(AController* NewController) override;//override：保险，假如写错签名可以直接报错，而不是用父类原装函数

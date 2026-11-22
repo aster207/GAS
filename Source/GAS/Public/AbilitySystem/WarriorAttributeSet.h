@@ -12,6 +12,7 @@ GAMEPLAYATTRIBUTE_PROPERTY_GETTER(ClassName, PropertyName) \
 GAMEPLAYATTRIBUTE_VALUE_GETTER(PropertyName) \
 GAMEPLAYATTRIBUTE_VALUE_SETTER(PropertyName) \
 GAMEPLAYATTRIBUTE_VALUE_INITTER(PropertyName)
+class IPawnUIInterface;
 /**
  * GAS的属性容器，用来存放角色的各类数值，如血量、蓝量、耐力等
  */
@@ -51,4 +52,8 @@ public:
 	UPROPERTY(BlueprintReadOnly,Category = "Damage")
 	FGameplayAttributeData DamageTaken;
 	ATTRIBUTE_ACCESSORS(UWarriorAttributeSet, DamageTaken)
+private:
+	TWeakInterfacePtr<IPawnUIInterface> CachedPawnUIInterface;//缓存接口指针（对象地址加弱引用），函数地址来自vtable，->调用时才确定
+	//因为每次掉血都会执行，每一次都cast一遍接口很浪费，于是在第一次拿到后缓存起来
+	//用弱指针是因为当角色在游戏中被销毁时，该指针自动失效，不会变成悬空指针
 };

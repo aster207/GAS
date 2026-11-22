@@ -8,6 +8,7 @@
 #include "WarriorHeroCharacter.generated.h"
 
 
+class UHeroUIComponent;
 class UCameraComponent;
 class USpringArmComponent;
 class UDataAsset_InputConfig;
@@ -39,6 +40,10 @@ public:
 	virtual UPawnCombatComponent* GetPawnCombatComponent() const override;
 	//~ End PawnCombatInterface Interface.
 
+	//~ Begin IPawnUIInterface Interface.
+	virtual UPawnUIComponent* GetPawnUIComponent() const override;
+	virtual UHeroUIComponent* GetHeroUIComponent()const override;
+	//~ End IPawnUIInterface Interface.
 	/**
 	 * 攻击吸附：在镜头前方扇形范围内找最近的敌人，平滑转身并贴近到攻击距离。
 	 * 找到目标返回它；没找到返回 nullptr，角色保持原样。
@@ -55,6 +60,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Combat",meta = (AllowPrivateAccess = true));
 	UHeroCombatComponent* HeroCombatComponent;
+	
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="UI",meta = (AllowPrivateAccess = true));
+	UHeroUIComponent* HeroUIComponent;
 	
 #pragma endregion
 	
