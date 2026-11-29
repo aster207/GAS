@@ -63,7 +63,7 @@ void UWarriorAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffec
 		
 		const FString DebugString = FString::Printf(TEXT("Old Health: %f,Damage Done: %f,New Current Health: %f"),
 			OldHealth, DamageDone, NewCurrentHealth);
-		Debug::Print(DebugString,FColor::Green);
+		//Debug::Print(DebugString,FColor::Green);
 		
 		//TODO::Notify the UI(Done)
 		PawnUIComponent->OnCurrentHealthChanged.Broadcast(GetCurrentHealth()/GetMaxHealth());

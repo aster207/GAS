@@ -25,7 +25,7 @@ float UHeroCombatComponent::GetHeroCurrentEquippWeaponDamageAtLevel(float InLeve
 void UHeroCombatComponent::OnHitTargetActor(AActor* HitActor)
 {
 	//【临时调试】真正确认命中了（还没被 OverlappedActors 守卫拦掉）才会打这条
-	Debug::Print(TEXT("Hero OnHitTargetActor -> ") + (HitActor ? HitActor->GetName() : TEXT("null")), FColor::Green);
+	//Debug::Print(TEXT("Hero OnHitTargetActor -> ") + (HitActor ? HitActor->GetName() : TEXT("null")), FColor::Green);
 	if (OverlappedActors.Contains(HitActor))
 	{
 		return;

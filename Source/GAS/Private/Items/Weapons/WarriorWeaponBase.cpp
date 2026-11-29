@@ -27,7 +27,7 @@ void AWarriorWeaponBase::OnCollisionBoxBeginOverlap(UPrimitiveComponent* Overlap
 	APawn* WeaponOwningPawn = GetInstigator<APawn>();
 	checkf(WeaponOwningPawn,TEXT("Forgot to assign an instigator as the owning pawn for a weapon: %s"),*GetName());
 	//【临时调试】每一刀只要碰撞盒重新 Overlap 就会打这条，用来判断 BeginOverlap 是否重新触发
-	Debug::Print(TEXT("Weapon BeginOverlap -> ") + (OtherActor ? OtherActor->GetName() : TEXT("null")), FColor::Cyan);
+	//Debug::Print(TEXT("Weapon BeginOverlap -> ") + (OtherActor ? OtherActor->GetName() : TEXT("null")), FColor::Cyan);
 	if (APawn* HitPawn = Cast<APawn>(OtherActor))
 	{
 		if (WeaponOwningPawn != HitPawn)
