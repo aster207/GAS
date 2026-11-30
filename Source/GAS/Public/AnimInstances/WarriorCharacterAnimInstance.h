@@ -72,4 +72,7 @@ protected:
 	
 	UPROPERTY(BlueprintReadOnly,Category = "Warrior|Animation")
 	bool bWasFalling;
+	
+	UPROPERTY(BlueprintReadOnly,Category = "Warrior|Animation")
+	float LocomotionDirection;
 };
