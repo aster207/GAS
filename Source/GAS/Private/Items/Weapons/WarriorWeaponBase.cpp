@@ -4,6 +4,7 @@
 #include "Items/Weapons/WarriorWeaponBase.h"
 #include "Components/BoxComponent.h"
 #include "WarriorDebugHelper.h"
+#include "WarriorFunctionLibrary.h"
 
 AWarriorWeaponBase::AWarriorWeaponBase()
 {
@@ -30,12 +31,12 @@ void AWarriorWeaponBase::OnCollisionBoxBeginOverlap(UPrimitiveComponent* Overlap
 	//Debug::Print(TEXT("Weapon BeginOverlap -> ") + (OtherActor ? OtherActor->GetName() : TEXT("null")), FColor::Cyan);
 	if (APawn* HitPawn = Cast<APawn>(OtherActor))
 	{
-		if (WeaponOwningPawn != HitPawn)
-		{
+		if (UWarriorFunctionLibrary::IsTargetPawnHostile(WeaponOwningPawn,HitPawn))
+		{//双重检查，否则敌方会互相伤害 //英雄，敌方的攻击都走这里检查
 			OnWeaponHitTarget.ExecuteIfBound(OtherActor);
 		}
-		//TODO: Implement hit check for enemy characters
 	}
+
 }
 
 void AWarriorWeaponBase::OnCollisionBoxEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
@@ -45,11 +46,10 @@ void AWarriorWeaponBase::OnCollisionBoxEndOverlap(UPrimitiveComponent* Overlappe
 	checkf(WeaponOwningPawn,TEXT("Forgot to assign an instigator as the owning pawn for a weapon: %s"),*GetName());
 	if (APawn* HitPawn = Cast<APawn>(OtherActor))
 	{
-		if (WeaponOwningPawn != HitPawn)
-		{
+		if (UWarriorFunctionLibrary::IsTargetPawnHostile(WeaponOwningPawn,HitPawn))
+		{//双重检查，否则敌方会互相伤害 //英雄，敌方的攻击都走这里检查
 			OnWeaponPulledFromTarget.ExecuteIfBound(OtherActor);
 		}
-		//TODO: Implement hit check for enemy characters
 	}
 }
 
