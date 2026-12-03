@@ -12,6 +12,7 @@
 class UWarriorAttributeSet;
 class UWarriorAbilitySystemComponent;
 class UDataAsset_StartUpDataBase;
+class UMotionWarpingComponent;
 UCLASS()	//反射类，让引擎能看到这个类
 class GAS_API AWarriorBaseCharacter : public ACharacter,public IAbilitySystemInterface,public IPawnCombatInterface,public IPawnUIInterface
 {
@@ -43,10 +44,15 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="AbilitySystem")
 	UWarriorAttributeSet* WarriorAttributeSet;
-	
+	//MotionWarpingComponent：记录"攻击/位移目标"（Warp Target），蒙太奇里的 Motion Warping 通知会读取它来做朝向/位移修正
+	//放在基类上：英雄（翻滚、特殊攻击）和敌人都能共用同一套蒙太奇运动修正
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="MotionWarping")
+	UMotionWarpingComponent* MotionWarpingComponent;
+
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="CharacterData");
 	TSoftObjectPtr<UDataAsset_StartUpDataBase> CharacterStartUpData;
 public:
 	FORCEINLINE UWarriorAbilitySystemComponent* GetWarriorAbilitySystemComponent() const { return WarriorAbilitySystemComponent; }
 	FORCEINLINE UWarriorAttributeSet* GetWarriorAttributeSet() const { return WarriorAttributeSet; }
+	FORCEINLINE UMotionWarpingComponent* GetMotionWarpingComponent() const { return MotionWarpingComponent; }
 };
