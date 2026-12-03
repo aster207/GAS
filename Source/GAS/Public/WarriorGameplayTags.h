@@ -13,13 +13,16 @@ namespace WarriorGameplayTags
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_UnequipSword);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_LightAttack_Sword);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_HeavyAttack_Sword);
-	
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Roll);
+
 	/** Player Tags 玩家标签 **/
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Attack);//父标签：用于匹配所有攻击类技能（轻/重击）
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Equip_Sword);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Unequip_Sword);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Attack_Light_Sword);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Attack_Heavy_Sword);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_HitPause);
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Roll);
 	
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Weapon_Sword);
 	
@@ -29,7 +32,9 @@ namespace WarriorGameplayTags
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Event_ComboWindow);
 	
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Status_JumpToFinisher);
-	
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Status_Rolling);
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Status_DodgeCancelWindow);//攻击蒙太奇里由通知窗口授予，窗口内允许用翻滚打断攻击
+
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_SetByCaller_AttackType_Light);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_SetByCaller_AttackType_Heavy);
 	
@@ -40,6 +45,7 @@ namespace WarriorGameplayTags
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Weapon);
 	
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Status_Strafing);
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Status_UnderAttack);
 	
 	/**Shared Tags 玩家和敌人共享标签**/
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Ability_HitReact);
@@ -50,4 +56,11 @@ namespace WarriorGameplayTags
 	
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_SetByCaller_BaseDamage);
 	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_Dead);
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_Invincible);//翻滚无敌帧：拥有此标签时伤害结算直接跳过
+
+	//受击方向标签：由 ComputeHitReactDirectionTag 根据攻击者相对方位计算，受击技能用它选蒙太奇
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_HitReact_Front);
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_HitReact_Left);
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_HitReact_Right);
+	GAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_HitReact_Back);
 }

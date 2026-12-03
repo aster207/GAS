@@ -5,7 +5,10 @@
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystem/WarriorAbilitySystemComponent.h"
+#include "Characters/WarriorHeroCharacter.h"
 #include "Components/Combat/PawnCombatComponent.h"
+#include "WarriorFunctionLibrary.h"
+#include "WarriorGameplayTags.h"
 
 void UWarriorGameplayAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilitySpec& Spec)//OnGiveAbility：很好用的函数，能拿到owner演员、Actor演员、玩家控制器、能力系统组件，甚至是骨骼网格体
@@ -57,8 +60,41 @@ FActiveGameplayEffectHandle UWarriorGameplayAbility::NativeApplyEffectSpecHandle
 {
 	UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(TargetActor);
 	check(TargetASC && InSpecHandle.IsValid());
-	return GetWarriorAbilitySystemComponentFromActorInfo()->ApplyGameplayEffectSpecToTarget(*InSpecHandle.Data,TargetASC);
-	
+
+	const FActiveGameplayEffectHandle AppliedHandle =
+		GetWarriorAbilitySystemComponentFromActorInfo()->ApplyGameplayEffectSpecToTarget(*InSpecHandle.Data, TargetASC);
+
+	//敌人攻击命中英雄时，在这里统一发送受击事件。
+	//教程是在攻击蓝图里手动发 Shared.Event.HitReact；放到 C++ 基类里，所有近战/远程攻击都自动生效，不用逐个蓝图接线。
+	if (AWarriorHeroCharacter* HeroTarget = Cast<AWarriorHeroCharacter>(TargetActor))
+	{
+		AActor* Attacker = GetAvatarActorFromActorInfo();
+		const bool bTargetCanReact = TargetASC && Attacker && Attacker != HeroTarget
+			&& !TargetASC->HasMatchingGameplayTag(WarriorGameplayTags::Shared_Status_Dead)
+			&& !TargetASC->HasMatchingGameplayTag(WarriorGameplayTags::Shared_Status_Invincible);
+
+		if (bTargetCanReact)
+		{
+			//根据攻击者相对英雄的方位算出 Front/Left/Right/Back
+			float AngleDifference = 0.f;
+			const FGameplayTag DirectionTag = UWarriorFunctionLibrary::ComputeHitReactDirectionTag(Attacker, HeroTarget, AngleDifference);
+
+			FGameplayEventData HitReactEventData;
+			HitReactEventData.EventTag = WarriorGameplayTags::Shared_Event_HitReact;
+			HitReactEventData.Instigator = Attacker;
+			HitReactEventData.Target = HeroTarget;
+			HitReactEventData.EventMagnitude = AngleDifference;
+			HitReactEventData.TargetTags.AddTag(DirectionTag);
+
+			UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(
+				HeroTarget,
+				WarriorGameplayTags::Shared_Event_HitReact,
+				HitReactEventData
+			);
+		}
+	}
+
+	return AppliedHandle;
 }
 
 FActiveGameplayEffectHandle UWarriorGameplayAbility::BP_ApplyEffectSpecHandleToTarget(AActor* TargetActor,

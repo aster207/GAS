@@ -3,6 +3,7 @@
 
 #include "AbilitySystem/GEExecCalc/GEExecCalc_DamageTaken.h"
 #include "AbilitySystem/WarriorAttributeSet.h"
+#include "AbilitySystemComponent.h"
 #include "WarriorGameplayTags.h"
 #include "WarriorDebugHelper.h"
 
@@ -51,6 +52,14 @@ void UGEExecCalc_DamageTaken::Execute_Implementation(const FGameplayEffectCustom
 	FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
 {
 	//Super::Execute_Implementation(ExecutionParams, OutExecutionOutput);
+
+	//无敌帧（翻滚的无敌窗口会给目标挂上 Shared.Status.Invincible）：直接跳过伤害结算
+	const UAbilitySystemComponent* TargetAbilitySystemComponent = ExecutionParams.GetTargetAbilitySystemComponent();
+	if (TargetAbilitySystemComponent && TargetAbilitySystemComponent->HasMatchingGameplayTag(WarriorGameplayTags::Shared_Status_Invincible))
+	{
+		return;
+	}
+
 	const FGameplayEffectSpec& EffectSpec = ExecutionParams.GetOwningSpec();
 	
 	/*EffectSpec.GetContext().GetSourceObject();

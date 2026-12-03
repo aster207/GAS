@@ -4,11 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "GameplayTagContainer.h"
 #include "WarriorTypes/WarriorEnumTypes.h"
 #include "WarriorFunctionLibrary.generated.h"
-
-struct FGameplayTag;
-//class FGameplayTag;
 class UWarriorAbilitySystemComponent;
 class UPawnCombatComponent;
 
@@ -41,5 +39,13 @@ public:
 
 	UFUNCTION(BlueprintPure,Category="Warrior|FunctionLibrary")
 	static bool IsTargetPawnHostile(APawn* QueryPawn,APawn* TargetPawn);
-	
+
+	/**
+	 * 根据"攻击者相对于受击者的方位"返回受击方向标签（Front / Left / Back / Right）。
+	 * OutAngleDifference 为带符号夹角，正面为 0，右侧为正，左侧为负。
+	 * 教程同款实现：Forward 与 VictimToAttacker 点积求夹角，叉积 Z 判左右。
+	 */
+	UFUNCTION(BlueprintPure,Category="Warrior|FunctionLibrary")
+	static FGameplayTag ComputeHitReactDirectionTag(AActor* InAttacker, AActor* InVictim, float& OutAngleDifference);
+
 };
